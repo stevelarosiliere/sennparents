@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { figtree } from "../fonts";
 import ConvexClientProvider from "../../components/ConvexClientProvider";
+import { LangProvider } from "../../lib/i18n";
 import "../globals.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,9 @@ export default function SpanishLayout({
   return (
     <html lang="es" className={figtree.variable}>
       <body>
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+        <ConvexClientProvider>
+          <LangProvider lang="es">{children}</LangProvider>
+        </ConvexClientProvider>
       </body>
     </html>
   );

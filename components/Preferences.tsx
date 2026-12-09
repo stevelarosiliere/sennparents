@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { joinableGroups, type GroupSlug } from "@/lib/umbrella-data";
+import { useGroups } from "@/components/GroupsProvider";
+import { loc, useLang } from "@/lib/i18n";
 import { errorText } from "@/lib/errors";
 
 type Language = "en" | "es" | "other";
@@ -54,12 +55,14 @@ export default function Preferences({
   const update = useMutation(api.subscribers.updatePreferences);
   const unsubscribeAll = useMutation(api.subscribers.unsubscribeAll);
 
-  const [groups, setGroups] = useState<GroupSlug[]>([]);
+  const [groups, setGroups] = useState<string[]>([]);
   const [language, setLanguage] = useState<Language>("en");
   const [confirming, setConfirming] = useState(unsubscribe);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const pageLang = useLang();
+  const joinable = (useGroups() ?? []).filter((g) => g.joinable);
 
   useEffect(() => {
     if (prefs && !loaded) {
@@ -69,12 +72,14 @@ export default function Preferences({
     }
   }, [prefs, loaded]);
 
-  const t = COPY[prefs?.language === "es" ? "es" : "en"];
+  // The parent's saved language wins; otherwise the page's
+  const lang = prefs ? (prefs.language === "es" ? "es" : "en") : pageLang;
+  const t = COPY[lang];
 
   if (!token || prefs === null) {
     return (
       <div className="pending-card">
-        <p>{COPY.en.bad}</p>
+        <p>{COPY[pageLang].bad}</p>
       </div>
     );
   }
@@ -141,7 +146,7 @@ export default function Preferences({
 
       <span className="lbl">{t.lists}</span>
       <div className="chips">
-        {joinableGroups().map((g) => (
+        {joinable.map((g) => (
           <label className="chip" key={g.slug}>
             <input
               type="checkbox"
@@ -154,7 +159,7 @@ export default function Preferences({
                 )
               }
             />
-            {g.name}
+            {loc(lang, g.es, "name", g.name)}
           </label>
         ))}
       </div>

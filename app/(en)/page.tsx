@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import UmbrellaHome from "@/components/home/UmbrellaHome";
+import HomeServer from "@/components/home/HomeServer";
+
+// Group, ask, and donor edits show up within a minute
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Senn Parents | Every parent group at Senn, one front door",
@@ -15,6 +18,7 @@ export const metadata: Metadata = {
     url: "https://sennparents.com",
     images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
   },
+  alternates: { languages: { es: "/es" } },
   twitter: {
     card: "summary_large_image",
     title: "Senn Parents",
@@ -25,5 +29,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <UmbrellaHome />;
+  return <HomeServer />;
 }

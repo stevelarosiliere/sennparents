@@ -9,15 +9,25 @@
  */
 
 import type * as announcements from "../announcements.js";
+import type * as asks from "../asks.js";
+import type * as contact from "../contact.js";
+import type * as donors from "../donors.js";
 import type * as email from "../email.js";
 import type * as events from "../events.js";
+import type * as groupLinks from "../groupLinks.js";
+import type * as groups from "../groups.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_emailTemplate from "../lib/emailTemplate.js";
+import type * as lib_groupSeed from "../lib/groupSeed.js";
 import type * as lib_groups from "../lib/groups.js";
+import type * as lib_notify from "../lib/notify.js";
 import type * as lib_sampleData from "../lib/sampleData.js";
+import type * as lib_spanish from "../lib/spanish.js";
+import type * as migrations from "../migrations.js";
 import type * as seed from "../seed.js";
 import type * as subscribers from "../subscribers.js";
+import type * as translate from "../translate.js";
 import type * as users from "../users.js";
 
 import type {
@@ -28,15 +38,25 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   announcements: typeof announcements;
+  asks: typeof asks;
+  contact: typeof contact;
+  donors: typeof donors;
   email: typeof email;
   events: typeof events;
+  groupLinks: typeof groupLinks;
+  groups: typeof groups;
   http: typeof http;
   "lib/access": typeof lib_access;
   "lib/emailTemplate": typeof lib_emailTemplate;
+  "lib/groupSeed": typeof lib_groupSeed;
   "lib/groups": typeof lib_groups;
+  "lib/notify": typeof lib_notify;
   "lib/sampleData": typeof lib_sampleData;
+  "lib/spanish": typeof lib_spanish;
+  migrations: typeof migrations;
   seed: typeof seed;
   subscribers: typeof subscribers;
+  translate: typeof translate;
   users: typeof users;
 }>;
 

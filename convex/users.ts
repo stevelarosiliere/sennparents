@@ -2,13 +2,15 @@ import { ConvexError, v } from "convex/values";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import {
+  allGroups,
   getCaller,
   requireAdmin,
+  requireGroup,
   requireApproved,
   requireGroupRole,
   roleInGroup,
 } from "./lib/access";
-import { GROUP_SLUGS, vGroup, vGroupRole } from "./lib/groups";
+import { vGroup, vGroupRole } from "./lib/groups";
 
 const roleValidator = v.union(
   v.literal("pending"),
@@ -90,7 +92,10 @@ export const myAccess = query({
     if (caller.role === "admin") {
       return {
         isAdmin: true,
-        groups: GROUP_SLUGS.map((group) => ({ group, role: "lead" as const })),
+        groups: (await allGroups(ctx)).map((g) => ({
+          group: g.slug,
+          role: "lead" as const,
+        })),
       };
     }
     const rows = await ctx.db
@@ -113,6 +118,7 @@ export const requestGroup = mutation({
     if (caller === null) throw new ConvexError("Not signed in");
     if (caller.role === "denied") throw new ConvexError("Account not approved");
     if (caller.role === "admin") throw new ConvexError("Admins already have access");
+    await requireGroup(ctx, group, { allowArchived: false });
     if ((await roleInGroup(ctx, caller._id, group)) !== null) {
       throw new ConvexError("You're already on this group");
     }
@@ -156,7 +162,7 @@ export const listRequests = query({
         .withIndex("by_role", (q) => q.eq("role", "pending"))
         .collect();
       const requesting = [];
-      for (const group of GROUP_SLUGS) {
+      for (const { slug: group } of await allGroups(ctx, { archived: true })) {
         requesting.push(
           ...(await ctx.db
             .query("users")

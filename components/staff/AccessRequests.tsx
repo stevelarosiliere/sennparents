@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { GROUPS, groupFull, type GroupSlug } from "@/lib/umbrella-data";
+import { type GroupSlug } from "@/lib/umbrella-data";
+import { useGroupTools, useGroups } from "@/components/GroupsProvider";
 import { errorText } from "@/lib/errors";
 
 type Role = "lead" | "editor";
@@ -15,6 +16,8 @@ type Role = "lead" | "editor";
  * and role.
  */
 export default function AccessRequests({ isAdmin }: { isAdmin: boolean }) {
+  const groups = useGroups() ?? [];
+  const tools = useGroupTools();
   const requests = useQuery(api.users.listRequests);
   const approve = useMutation(api.users.approve);
   const deny = useMutation(api.users.deny);
@@ -69,7 +72,7 @@ export default function AccessRequests({ isAdmin }: { isAdmin: boolean }) {
                 {u.name && u.email ? <span>{u.email}</span> : null}
                 <span>
                   {u.requestedGroup
-                    ? `Wants to help with ${groupFull(u.requestedGroup)}`
+                    ? `Wants to help with ${tools.full(u.requestedGroup)}`
                     : "Hasn't picked a group yet"}
                   {u.role === "staff" ? " (already helps another group)" : ""}
                 </span>
@@ -96,7 +99,7 @@ export default function AccessRequests({ isAdmin }: { isAdmin: boolean }) {
                       }
                     >
                       <option value="">Group…</option>
-                      {GROUPS.map((g) => (
+                      {groups.map((g) => (
                         <option key={g.slug} value={g.slug}>
                           {g.name}
                         </option>

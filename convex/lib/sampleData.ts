@@ -1,6 +1,7 @@
 /* The mockup's sample events and announcements, used only by
    convex/seed.ts to fill a dev deployment. Not real Senn content. */
 import type { SennEvent } from "../../lib/umbrella-data";
+import type { SectionKey } from "./groups";
 
 export const SAMPLE_EVENTS: SennEvent[] = [
   {
@@ -156,3 +157,74 @@ export const SAMPLE_ANNOUNCEMENTS = [
     body: "Three productions this year plus the spring art walk. Volunteer slots open in September.",
   },
 ];
+
+/* Open asks. Deadlines move with the events; no deadline means ongoing. */
+export const SAMPLE_ASKS = [
+  {
+    group: "fos",
+    title: "Library volunteer day",
+    ask: "We need 12 parents to sort and shelve the new collection.",
+    deadline: "2026-08-23",
+    cta: "Sign up",
+  },
+  {
+    group: "arts",
+    title: "Fall play costume fund",
+    ask: "Raising $2,400 for costumes and set materials.",
+    deadline: "2026-09-15",
+    cta: "Donate",
+  },
+  {
+    group: "athletics",
+    title: "Concession stand shifts",
+    ask: "Two hour shifts at home games. Proceeds fund uniforms.",
+    cta: "Take a shift",
+  },
+  {
+    group: "icewatch",
+    title: "Rapid response phone tree",
+    ask: "Volunteers to hold a slot on the response rotation.",
+    cta: "Volunteer",
+  },
+];
+
+export const SAMPLE_DONORS = [
+  { group: "fos", name: "Lobos Pizza", gave: "30 pizzas for the volunteer day", schoolYear: "2026-27" },
+  { group: "athletics", name: "Bark Bark Club", gave: "Athletic gear for the fall season", schoolYear: "2026-27" },
+  { group: "fos", name: "Little Red Nest", gave: "Meeting space, every month", schoolYear: "2026-27" },
+  { group: "arts", name: "The Glenwood", gave: "Raffle prizes for the spring benefit", schoolYear: "2026-27" },
+];
+
+type SampleLink = {
+  group: string;
+  section: SectionKey;
+  label: string;
+  url?: string;
+  note?: string;
+  heading?: string;
+};
+
+export const SAMPLE_LINKS: SampleLink[] = [
+  { group: "pac", section: "minutes", heading: "2026-2027", label: "September 2026 meeting minutes", note: "Posted Sep 2026", url: "https://example.com/minutes-sep" },
+  { group: "pac", section: "minutes", heading: "2026-2027", label: "August 2026 meeting minutes", note: "Posted Aug 2026", url: "https://example.com/minutes-aug" },
+  { group: "pac", section: "minutes", heading: "2025-2026", label: "All 2025-2026 minutes (one doc)", note: "Updated Jun 2026", url: "https://example.com/minutes-2025" },
+  { group: "pac", section: "bylaws", label: "PAC bylaws (current)", note: "Adopted 2026", url: "https://example.com/bylaws" },
+  { group: "fos", section: "grants", label: "Library collection refresh", note: "$3,200" },
+  { group: "fos", section: "grants", label: "Classroom laptops", note: "$2,800" },
+  { group: "fos", section: "subcommittees", label: "Grants Committee", note: "Reviews classroom requests" },
+  { group: "fos", section: "subcommittees", label: "Events Committee", note: "Fundraisers and community nights" },
+  { group: "icewatch", section: "kyr", label: "KYR card (English)", url: "https://example.com/kyr-en" },
+  { group: "icewatch", section: "kyr", label: "Tarjeta KYR (Español)", url: "https://example.com/kyr-es" },
+  { group: "icewatch", section: "resources", label: "Family safety plan template", note: "PDF, EN/ES", url: "https://example.com/plan" },
+  { group: "icewatch", section: "resources", label: "Legal aid and immigration attorneys", note: "Directory", url: "https://example.com/legal" },
+];
+
+export const SAMPLE_INTROS: Record<string, Record<string, string>> = {
+  fos: {
+    grants:
+      "Teachers and staff can request funding for classroom needs, field trips, and program costs. Applications open twice a year.",
+  },
+  icewatch: {
+    kyr: "Every family has rights regardless of status. Trainings run monthly in English and Spanish, and cards are free in the main office.",
+  },
+};

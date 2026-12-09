@@ -1182,3 +1182,114 @@ footer a { color: rgba(255,255,255,0.7); }
     .need { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
     .need-by { text-align: left; }
 }
+
+/* ============================================================
+   Groups as data, submissions, Spanish (Dec 2026)
+   ============================================================ */
+
+/* Language link in the hero (was a dropdown) */
+.translate a {
+    font-size: 0.85rem; font-weight: 700; text-decoration: none;
+    padding: 0.35rem 0.75rem; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--white); color: var(--ink);
+}
+.translate a:hover { color: var(--green); }
+
+/* Honeypot fields: off screen for people, still in the DOM for bots */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+.page-title { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; margin: 0.4rem 0 0.75rem; }
+.submit-form h3 { font-size: 1.05rem; }
+
+.foot-auto { font-size: 0.8rem; color: rgba(255,255,255,0.5); padding-top: 1rem; }
+
+/* Event titles on group page cards open the detail sheet */
+.gp-card-open {
+    background: none; border: 0; padding: 0; font: inherit; color: inherit;
+    text-align: left; cursor: pointer;
+}
+.gp-card-open:hover { color: var(--accent, var(--green)); text-decoration: underline; }
+.gp-card .card-foot button.link-more { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.sheet-card .btn { font-family: inherit; cursor: pointer; }
+
+/* Dashboard additions */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; }
+.status-pill.waiting { background: #FDE7D9; color: #8A3A0B; }
+.dash-badge {
+    display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem;
+    border-radius: 999px; background: var(--gold); color: var(--ink);
+    font-size: 0.75rem; font-weight: 800; line-height: 1.5;
+}
+.dash-tab[aria-selected="true"] .dash-badge { background: var(--white); }
+
+.submission { margin-bottom: 0.9rem; border-left: 4px solid var(--gold); }
+.submission-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.submission-head h4 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+.submission-head p { font-size: 0.9rem; }
+.submission-body { margin: 0.75rem 0; white-space: pre-wrap; }
+.submission-who { font-size: 0.9rem; color: var(--ink-60); margin-bottom: 0.75rem; }
+.submission-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; }
+.submission-actions select { font: inherit; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--line); }
+.submission-actions .f { margin-bottom: 0; }
+
+.spanish-editor { margin-top: 1rem; }
+.spanish-editor summary { cursor: pointer; list-style: revert; }
+.spanish-source {
+    display: block; font-size: 0.85rem; color: var(--ink-60);
+    margin-bottom: 0.35rem; white-space: pre-wrap;
+}
+
+.swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.5rem; }
+.swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--white);
+    box-shadow: 0 0 0 1px var(--line); cursor: pointer;
+}
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.swatch-hex {
+    width: 7.5rem; font: inherit; font-size: 0.9rem; padding: 0.35rem 0.55rem;
+    border: 1px solid var(--line); border-radius: 8px;
+}
+.swatch-preview {
+    padding: 0.35rem 0.8rem; border-radius: 999px; color: var(--white);
+    font-size: 0.85rem; font-weight: 700; border: 1px dashed var(--line);
+}
+
+.contact-row { display: grid; grid-template-columns: 1fr 1.2fr 1.4fr auto; gap: 0.4rem; margin-bottom: 0.5rem; }
+.contact-row input {
+    font: inherit; font-size: 0.92rem; padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line); border-radius: 10px; min-width: 0;
+}
+
+.section-list { list-style: none; display: grid; gap: 0.4rem; }
+.section-list li {
+    display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center;
+    padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--white);
+}
+.section-list li.off { opacity: 0.6; }
+.section-list .check-line { margin-bottom: 0; font-weight: 500; }
+.section-list textarea {
+    grid-column: 1 / -1; font: inherit; font-size: 0.92rem; padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line); border-radius: 10px;
+}
+.section-move button {
+    background: none; border: 1px solid var(--line); border-radius: 8px;
+    width: 30px; height: 30px; cursor: pointer; font: inherit;
+}
+
+.link-rows { list-style: none; margin-bottom: 0.75rem; }
+.link-rows li {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    padding: 0.5rem 0; border-bottom: 1px solid var(--line);
+}
+.link-rows .actions .dash-btn { margin-left: 0.3rem; padding: 0.3rem 0.6rem; }
+.link-rows .spanish-editor { flex-basis: 100%; }
+.link-form { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.link-form input {
+    flex: 1 1 180px; font: inherit; font-size: 0.92rem; padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line); border-radius: 10px;
+}
+.link-form .form-error { flex-basis: 100%; }
+
+@media (max-width: 720px) {
+    .contact-row { grid-template-columns: 1fr 1fr; }
+}

@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
-import { GROUPS } from "@/lib/umbrella-data";
+import { useGroups } from "@/components/GroupsProvider";
+import { loc, localePath, useLang, useT } from "@/lib/i18n";
 
 export default function UmbrellaFooter() {
+  const groups = useGroups() ?? [];
+  const lang = useLang();
+  const t = useT();
+  const path = (p: string) => localePath(lang, p);
+
   return (
     <footer>
       <div className="wrap">
@@ -13,15 +21,19 @@ export default function UmbrellaFooter() {
             <a href="mailto:sennparents@gmail.com">sennparents@gmail.com</a>
           </div>
           <div className="foot-links">
-            {GROUPS.map((g) => (
-              <Link key={g.slug} href={`/groups/${g.slug}`}>
-                {g.name}
+            {groups.map((g) => (
+              <Link key={g.slug} href={path(`/groups/${g.slug}`)}>
+                {loc(lang, g.es, "name", g.name)}
               </Link>
             ))}
-            <Link href="/#calendar">Events</Link>
-            <Link href="/#join">Join</Link>
+            <Link href={path("/#calendar")}>{t.footer.events}</Link>
+            <Link href={path("/events/submit")}>{t.footer.submit}</Link>
+            <Link href={path("/#join")}>{t.footer.join}</Link>
           </div>
         </div>
+        {t.footer.auto ? (
+          <p className="foot-auto">{t.footer.auto}</p>
+        ) : null}
         <div className="foot-bot">
           <span>&copy; 2026 Senn Parents</span>
           <a

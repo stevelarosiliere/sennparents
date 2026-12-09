@@ -1,7 +1,8 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { requireGroupRole } from "./lib/access";
-import { vGroup } from "./lib/groups";
+import { vGroup, vSpanish } from "./lib/groups";
+import { queueSpanish } from "./lib/spanish";
 
 const vPublicAnnouncement = v.object({
   id: v.string(),
@@ -9,6 +10,7 @@ const vPublicAnnouncement = v.object({
   title: v.string(),
   body: v.string(),
   date: v.string(),
+  es: v.optional(vSpanish),
 });
 
 /** Latest published announcements across every group. */
@@ -27,6 +29,7 @@ export const listRecent = query({
       title: a.title,
       body: a.body,
       date: a.date,
+      es: a.es,
     }));
   },
 });
@@ -49,6 +52,7 @@ export const listPublishedForGroup = query({
       title: a.title,
       body: a.body,
       date: a.date,
+      es: a.es,
     }));
   },
 });
@@ -70,6 +74,8 @@ export const listForGroup = query({
       group: vGroup,
       ...fields,
       createdBy: v.id("users"),
+      es: v.optional(vSpanish),
+      esManual: v.optional(v.boolean()),
     }),
   ),
   handler: async (ctx, { group }) => {
@@ -94,10 +100,12 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const caller = await requireGroupRole(ctx, args.group, "editor");
     check(args);
-    return await ctx.db.insert("announcements", {
+    const id = await ctx.db.insert("announcements", {
       ...args,
       createdBy: caller._id,
     });
+    await queueSpanish(ctx, "announcements", id);
+    return id;
   },
 });
 
@@ -110,6 +118,7 @@ export const update = mutation({
     await requireGroupRole(ctx, existing.group, "editor");
     check(rest);
     await ctx.db.patch(id, rest);
+    await queueSpanish(ctx, "announcements", id);
     return null;
   },
 });

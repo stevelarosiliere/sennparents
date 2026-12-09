@@ -2,8 +2,8 @@ import { Resend } from "@convex-dev/resend";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
-import { requireGroupRole } from "./lib/access";
-import { GROUP_NAMES, vGroup } from "./lib/groups";
+import { findGroup, requireGroupRole } from "./lib/access";
+import { vGroup } from "./lib/groups";
 import {
   emailFrom,
   emailReady,
@@ -78,6 +78,9 @@ export const deliverBatch = internalMutation({
       .withIndex("by_group", (q) => q.eq("group", send.group))
       .paginate({ numItems: BATCH, cursor });
 
+    const g = await findGroup(ctx, send.group);
+    const nameEn = g?.full ?? send.group;
+    const nameEs = g?.es?.full ?? nameEn;
     let queued = 0;
     for (const row of page.page) {
       const sub = await ctx.db.get(row.subscriberId);
@@ -90,8 +93,8 @@ export const deliverBatch = internalMutation({
         heading: send.subject,
         body: send.body,
         footer: spanish
-          ? `Recibe esto porque está en la lista de ${GROUP_NAMES[send.group]} en sennparents.com.`
-          : `You're getting this because you're on the ${GROUP_NAMES[send.group]} list at sennparents.com.`,
+          ? `Recibe esto porque está en la lista de ${nameEs} en sennparents.com.`
+          : `You're getting this because you're on the ${nameEn} list at sennparents.com.`,
         token: sub.token,
         spanish,
       });
@@ -135,6 +138,7 @@ export const sendTest = mutation({
     await requireGroupRole(ctx, group, "lead");
     if (!emailReady()) notReady();
     checkMessage(subject, body);
+    const full = (await findGroup(ctx, group))?.full ?? group;
     const address = to.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
       throw new ConvexError("Enter a valid test address");
@@ -142,7 +146,7 @@ export const sendTest = mutation({
     const { html, text } = renderEmail({
       heading: subject,
       body,
-      footer: `Test send. Parents on the ${GROUP_NAMES[group]} list get their own unsubscribe links here.`,
+      footer: `Test send. Parents on the ${full} list get their own unsubscribe links here.`,
       token: "test",
       spanish: false,
     });

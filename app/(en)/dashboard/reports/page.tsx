@@ -3,9 +3,10 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import DashboardShell from "@/components/staff/DashboardShell";
-import { groupFull } from "@/lib/umbrella-data";
+import { useGroupTools } from "@/components/GroupsProvider";
 
 function Reports() {
+  const tools = useGroupTools();
   const counts = useQuery(api.subscribers.countsAll);
   if (counts === undefined) return <p>Loading…</p>;
   return (
@@ -27,7 +28,7 @@ function Reports() {
           <tbody>
             {counts.byGroup.map((r) => (
               <tr key={r.group}>
-                <td>{groupFull(r.group)}</td>
+                <td>{tools.full(r.group)}</td>
                 <td>{r.count}</td>
               </tr>
             ))}

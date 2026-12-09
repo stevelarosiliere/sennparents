@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { GROUPS, groupFull, type GroupSlug } from "@/lib/umbrella-data";
+import { type GroupSlug } from "@/lib/umbrella-data";
+import { useGroupTools, useGroups } from "@/components/GroupsProvider";
 import { errorText } from "@/lib/errors";
 
 /** Ask a group's lead for access. Shows the open request if there is one. */
@@ -14,6 +15,8 @@ export default function RequestGroup({
   requested?: GroupSlug;
   exclude?: GroupSlug[];
 }) {
+  const groups = useGroups() ?? [];
+  const tools = useGroupTools();
   const requestGroup = useMutation(api.users.requestGroup);
   const [group, setGroup] = useState<GroupSlug | "">("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +41,7 @@ export default function RequestGroup({
     <form onSubmit={submit} style={{ textAlign: "left" }}>
       {requested ? (
         <p className="form-ok">
-          Waiting on {groupFull(requested)}. A lead from that group or a site
+          Waiting on {tools.full(requested)}. A lead from that group or a site
           admin will approve you.
         </p>
       ) : null}
@@ -51,7 +54,7 @@ export default function RequestGroup({
           onChange={(e) => setGroup(e.target.value as GroupSlug)}
         >
           <option value="">Pick a group</option>
-          {GROUPS.filter((g) => !exclude.includes(g.slug)).map((g) => (
+          {groups.filter((g) => !exclude.includes(g.slug)).map((g) => (
             <option key={g.slug} value={g.slug}>
               {g.full}
             </option>

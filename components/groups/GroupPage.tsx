@@ -1,86 +1,217 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useMutation, usePreloadedQuery, useQuery, type Preloaded } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import Nav from "@/components/Nav";
 import UmbrellaFooter from "@/components/home/UmbrellaFooter";
-import {
-  EFFORTS,
-  LEADERS,
-  MINUTES,
-  SUBCOMMITTEES,
-  fmtDate,
-  groupFull,
-  placeLine,
-  type Group,
-} from "@/lib/umbrella-data";
+import EventSheet, { AddToCalendar } from "@/components/events/EventSheet";
+import { useGroupTools } from "@/components/GroupsProvider";
+import { fmtDate, fmtTime, loc, localePath, useLang, useT } from "@/lib/i18n";
+import { placeLine, type SennEvent } from "@/lib/umbrella-data";
 import { chicagoToday } from "@/lib/time";
+import { errorText } from "@/lib/errors";
 
-const navLinks = [
-  { href: "/#groups", label: "Groups" },
-  { href: "/#volunteer", label: "Volunteer" },
-  { href: "/#calendar", label: "Events" },
-  { href: "/#news", label: "News" },
-  { href: "/#join", label: "Join", pill: true },
-];
+const LINK_SECTIONS = ["minutes", "bylaws", "grants", "subcommittees", "kyr", "resources"];
 
-const SECTION_LABELS: Record<string, string> = {
-  announcements: "Announcements",
-  events: "Events",
-  about: "About",
-  efforts: "Current efforts",
-  minutes: "Minutes",
-  bylaws: "Bylaws",
-  grants: "Grants & support",
-  subcommittees: "Subcommittees",
-  kyr: "Know Your Rights",
-  resources: "Resources",
-  contact: "Contact",
-};
+function ContactForm({ group, name }: { group: string; name: string }) {
+  const t = useT();
+  const send = useMutation(api.contact.send);
+  const [from, setFrom] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<
+    { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; msg: string }
+  >({ kind: "idle" });
 
-export default function GroupPage({ group }: { group: Group }) {
-  const G = group;
+  if (state.kind === "sent") {
+    return (
+      <div className="panel">
+        <p className="form-ok">{t.group.sent}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      className="panel"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setState({ kind: "sending" });
+        try {
+          await send({ group, name: from, email, message, website });
+          setState({ kind: "sent" });
+        } catch (err) {
+          setState({ kind: "error", msg: errorText(err) });
+        }
+      }}
+    >
+      <label className="f">
+        <span className="lbl">{t.home.yourName}</span>
+        <input
+          type="text"
+          required
+          autoComplete="name"
+          placeholder={t.home.namePh}
+          value={from}
+          onChange={(e) => setFrom(e.target.value)}
+        />
+      </label>
+      <label className="f">
+        <span className="lbl">{t.home.email}</span>
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          placeholder={t.home.emailPh}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </label>
+      {/* Honeypot: hidden from people, filled in by bots */}
+      <label className="hp" aria-hidden="true">
+        Website
+        <input
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </label>
+      <label className="f">
+        <span className="lbl">{t.group.message}</span>
+        <textarea
+          rows={4}
+          required
+          placeholder={t.group.messagePh}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+        />
+      </label>
+      {state.kind === "error" ? (
+        <p className="form-error" role="alert">
+          {state.msg}
+        </p>
+      ) : null}
+      <button
+        className="btn btn-green"
+        style={{ width: "100%" }}
+        disabled={state.kind === "sending"}
+      >
+        {state.kind === "sending" ? t.group.sending : t.group.sendTo(name)}
+      </button>
+    </form>
+  );
+}
+
+export default function GroupPage({
+  preloadedGroup,
+  preloadedLinks,
+  preloadedAsks,
+}: {
+  preloadedGroup: Preloaded<typeof api.groups.bySlug>;
+  preloadedLinks: Preloaded<typeof api.groupLinks.listForGroup>;
+  preloadedAsks: Preloaded<typeof api.asks.listOpen>;
+}) {
+  const G = usePreloadedQuery(preloadedGroup);
+  const links = usePreloadedQuery(preloadedLinks);
+  const asks = usePreloadedQuery(preloadedAsks);
+  const t = useT();
+  const lang = useLang();
+  const tools = useGroupTools();
+  const path = (p: string) => localePath(lang, p);
   const mainRef = useRef<HTMLDivElement>(null);
   const subnavRef = useRef<HTMLDivElement>(null);
+  const [sheetId, setSheetId] = useState<string | null>(null);
 
   const today = useMemo(() => chicagoToday(), []);
   const upcoming = useQuery(api.events.listUpcoming, { from: today });
-  const news = useQuery(api.announcements.listPublishedForGroup, {
-    group: G.slug,
+  const news = useQuery(
+    api.announcements.listPublishedForGroup,
+    G ? { group: G.slug } : "skip",
+  );
+
+  const navLinks = [
+    { href: path("/#groups"), label: t.nav.groups },
+    { href: path("/#volunteer"), label: t.nav.volunteer },
+    { href: path("/#calendar"), label: t.nav.events },
+    { href: path("/#news"), label: t.nav.news },
+    { href: path("/#join"), label: t.nav.join, pill: true },
+  ];
+
+  const sections = (G?.sections ?? []).filter((k) => {
+    if (!t.sections[k]) return false;
+    if (!LINK_SECTIONS.includes(k)) return true;
+    return Boolean(G?.intros[k]) || links.some((l) => l.section === k);
   });
-  const gEvents = (upcoming ?? []).filter((x) => x.groups.includes(G.slug));
-  const gNews = news ?? [];
-  const gEfforts = EFFORTS.filter((x) => x.group === G.slug);
-  const sections = G.sections.filter((k) => SECTION_LABELS[k]);
+  const sectionKey = sections.join(",");
 
   /* Highlight the section you're actually looking at */
   useEffect(() => {
-    const links = [
+    const anchors = [
       ...(subnavRef.current?.querySelectorAll("a") ?? []),
     ] as HTMLAnchorElement[];
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          links.forEach((l) =>
-            l.classList.toggle(
-              "active",
-              l.getAttribute("href") === `#${e.target.id}`
-            )
+          anchors.forEach((l) =>
+            l.classList.toggle("active", l.getAttribute("href") === `#${e.target.id}`)
           );
         });
       },
       { rootMargin: "-130px 0px -70% 0px" }
     );
-    mainRef.current
-      ?.querySelectorAll("section")
-      .forEach((s) => observer.observe(s));
+    mainRef.current?.querySelectorAll("section").forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [sectionKey]);
 
-  const joinHref = G.joinable ? `/?join=${G.slug}#join` : "/#join";
+  if (G === null) {
+    return (
+      <>
+        <Nav links={navLinks} />
+        <main className="auth-page">
+          <p className="lede">This group isn&apos;t on the site anymore.</p>
+        </main>
+        <UmbrellaFooter />
+      </>
+    );
+  }
+
+  const name = loc(lang, G.es, "name", G.name);
+  const full = loc(lang, G.es, "full", G.full);
+  const gEvents: SennEvent[] = (upcoming ?? []).filter((x) => x.groups.includes(G.slug));
+  const gNews = news ?? [];
+  const joinHref = path(G.joinable ? `/?join=${G.slug}#join` : "/#join");
+  const sheetEvent = sheetId ? gEvents.find((e) => e.id === sheetId) : undefined;
+
+  const linkList = (section: string) => {
+    const rows = links.filter((l) => l.section === section);
+    const headings = [...new Set(rows.map((l) => l.heading ?? ""))];
+    return headings.map((h) => (
+      <div key={h || "_"}>
+        {h ? <div className="year-head">{loc(lang, rows.find((r) => r.heading === h)?.es, "heading", h)}</div> : null}
+        <ul className="doc-list">
+          {rows
+            .filter((l) => (l.heading ?? "") === h)
+            .map((l) => (
+              <li key={l._id}>
+                {l.url ? (
+                  <a href={l.url} target="_blank" rel="noopener">
+                    {loc(lang, l.es, "label", l.label)}
+                  </a>
+                ) : (
+                  <strong>{loc(lang, l.es, "label", l.label)}</strong>
+                )}
+                {l.note ? <span className="meta">{loc(lang, l.es, "note", l.note)}</span> : null}
+              </li>
+            ))}
+        </ul>
+      </div>
+    ));
+  };
 
   const renderSection = (key: string) => {
     switch (key) {
@@ -88,13 +219,13 @@ export default function GroupPage({ group }: { group: Group }) {
         return gNews.length ? (
           gNews.map((x) => (
             <div className="news-item" key={x.id}>
-              <div className="card-date">{fmtDate(x.date)}</div>
-              <h3>{x.title}</h3>
-              <p>{x.body}</p>
+              <div className="card-date">{fmtDate(x.date, lang)}</div>
+              <h3>{loc(lang, x.es, "title", x.title)}</h3>
+              <p>{loc(lang, x.es, "body", x.body)}</p>
             </div>
           ))
         ) : (
-          <p className="lede">No announcements posted yet.</p>
+          <p className="lede">{t.group.noNews}</p>
         );
 
       case "events":
@@ -103,283 +234,114 @@ export default function GroupPage({ group }: { group: Group }) {
             {gEvents.map((x) => (
               <article className="gp-card" key={x.id}>
                 <div className="card-date">
-                  {fmtDate(x.date)} &middot; {x.time}
+                  {fmtDate(x.date, lang)} &middot; {fmtTime(x.time, lang)}
                 </div>
-                <h3>{x.title}</h3>
-                <p>{placeLine(x)}</p>
+                <h3>
+                  <button type="button" className="gp-card-open" onClick={() => setSheetId(x.id)}>
+                    {loc(lang, x.es, "title", x.title)}
+                  </button>
+                </h3>
+                <p>{placeLine(x, lang)}</p>
                 <div className="card-foot">
-                  <a href="#" className="link-more">
-                    Add to calendar
-                  </a>
-                  {x.rsvp ? (
-                    <a href="#" className="link-more">
-                      RSVP
-                    </a>
-                  ) : null}
+                  <AddToCalendar ev={x} className="link-more" />
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <p className="lede">Nothing on the calendar right now.</p>
+          <p className="lede">{t.group.noEvents}</p>
         );
 
       case "about":
         return (
           <div className="two-col">
             <div className="panel">
-              <h3>What {G.name} does</h3>
-              <p>{G.blurb}</p>
+              <h3>{t.group.whatDoes(name)}</h3>
+              <p>{loc(lang, G.es, "blurb", G.blurb)}</p>
               <p style={{ color: "var(--ink-60)", marginTop: "0.75rem" }}>
-                <b>Who it&apos;s for:</b> {G.who}
+                <b>{t.group.whoFor}</b> {loc(lang, G.es, "who", G.who)}
               </p>
-              <p style={{ color: "var(--ink-60)", marginTop: "0.75rem" }}>
-                Meetings are open. You do not need to be a member to attend,
-                ask a question, or bring an idea.
-              </p>
+              <p style={{ color: "var(--ink-60)", marginTop: "0.75rem" }}>{t.group.open}</p>
             </div>
             <div>
-              <h3>Who&apos;s leading</h3>
-              <div className="people">
-                {(LEADERS[G.slug] ?? []).map(([role, name]) => (
-                  <div className="person" key={role}>
-                    <div className="role">{role}</div>
-                    <div className="name">{name}</div>
-                  </div>
-                ))}
-              </div>
+              <h3>{t.group.leading}</h3>
+              {G.contacts.length ? (
+                <div className="people">
+                  {G.contacts.map((c, i) => (
+                    <div className="person" key={`${c.role}-${i}`}>
+                      <div className="role">{loc(lang, G.es, `contact.${i}`, c.role)}</div>
+                      <div className="name">{c.name}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="lede">{t.group.noLeaders}</p>
+              )}
             </div>
           </div>
         );
 
       case "efforts":
-        return gEfforts.length ? (
-          gEfforts.map((x) => (
+        return asks.length ? (
+          asks.map((x) => (
             <div
               className="need"
-              key={x.title}
-              style={
-                {
-                  "--src": G.color,
-                  marginBottom: "0.85rem",
-                } as React.CSSProperties
-              }
+              key={x.id}
+              style={{ "--src": G.color, marginBottom: "0.85rem" } as React.CSSProperties}
             >
               <div className="need-main">
-                <h3>{x.title}</h3>
-                <p>{x.ask}</p>
+                <h3>{loc(lang, x.es, "title", x.title)}</h3>
+                <p>{loc(lang, x.es, "ask", x.ask)}</p>
               </div>
               <div className="need-by">
-                <span>By</span>
-                <b>{x.deadline}</b>
+                <span>{x.deadline ? t.home.by : " "}</span>
+                <b>{x.deadline ? fmtDate(x.deadline, lang) : t.home.ongoing}</b>
               </div>
-              <a href="#" className="btn btn-quiet">
-                {x.cta}
+              <a
+                href={x.url ?? "#contact"}
+                className="btn btn-quiet"
+                {...(x.url?.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+              >
+                {loc(lang, x.es, "cta", x.cta)}
               </a>
             </div>
           ))
         ) : (
-          <p className="lede">
-            No open asks right now. Check back, or join the list to hear
-            first.
-          </p>
-        );
-
-      case "minutes":
-        return (
-          <div className="panel">
-            {Object.entries(MINUTES).map(([year, docs]) => (
-              <div key={year}>
-                <div className="year-head">{year}</div>
-                <ul className="doc-list">
-                  {docs.map(([t, m]) => (
-                    <li key={t}>
-                      <a href="#">{t}</a>
-                      <span className="meta">{m}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        );
-
-      case "bylaws":
-        return (
-          <div className="panel">
-            <ul className="doc-list">
-              <li>
-                <a href="#">{G.name} bylaws (current)</a>
-                <span className="meta">Adopted 2026</span>
-              </li>
-              <li>
-                <a href="#">Proposed amendments</a>
-                <span className="meta">Under review</span>
-              </li>
-            </ul>
-          </div>
-        );
-
-      case "grants":
-        return (
-          <div className="two-col">
-            <div className="panel">
-              <h3>Request support</h3>
-              <p>
-                Teachers and staff can request funding for classroom needs,
-                field trips, and program costs. Applications open twice a
-                year.
-              </p>
-              <p style={{ marginTop: "1rem" }}>
-                <a href="#" className="btn btn-quiet">
-                  Start a request
-                </a>
-              </p>
-            </div>
-            <div className="panel">
-              <h3>What we&apos;ve funded</h3>
-              <ul className="doc-list">
-                <li>
-                  <a href="#">Library collection refresh</a>
-                  <span className="meta">$3,200</span>
-                </li>
-                <li>
-                  <a href="#">Classroom laptops</a>
-                  <span className="meta">$2,800</span>
-                </li>
-                <li>
-                  <a href="#">Field trip transportation</a>
-                  <span className="meta">$1,400</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        );
-
-      case "subcommittees":
-        return (
-          <div className="sub-list">
-            {(SUBCOMMITTEES[G.slug] ?? []).map(([n, d]) => (
-              <div className="sub-item" key={n}>
-                <strong>{n}</strong>
-                <span>{d}</span>
-              </div>
-            ))}
-          </div>
-        );
-
-      case "kyr":
-        return (
-          <div className="two-col">
-            <div className="panel">
-              <h3>Know your rights</h3>
-              <p>
-                Every family has rights regardless of status. Trainings run
-                monthly in English and Spanish, and cards are free in the main
-                office.
-              </p>
-              <p
-                style={{
-                  marginTop: "1rem",
-                  display: "flex",
-                  gap: "0.6rem",
-                  flexWrap: "wrap",
-                }}
-              >
-                <a href="#" className="btn btn-quiet">
-                  KYR card (English)
-                </a>
-                <a href="#" className="btn btn-quiet">
-                  Tarjeta KYR (Español)
-                </a>
-              </p>
-            </div>
-            <div className="panel">
-              <h3>If something happens</h3>
-              <p>
-                Call the rapid response line. Someone answers, in your
-                language, and a trained parent responds.
-              </p>
-              <p
-                style={{
-                  marginTop: "0.75rem",
-                  fontWeight: 700,
-                  color: "var(--ink)",
-                }}
-              >
-                Rapid response: (773) 555-0142
-              </p>
-            </div>
-          </div>
-        );
-
-      case "resources":
-        return (
-          <div className="panel">
-            <ul className="doc-list">
-              <li>
-                <a href="#">Family safety plan template</a>
-                <span className="meta">PDF, EN/ES</span>
-              </li>
-              <li>
-                <a href="#">Legal aid and immigration attorneys</a>
-                <span className="meta">Directory</span>
-              </li>
-              <li>
-                <a href="#">School policy on visitors and records</a>
-                <span className="meta">CPS</span>
-              </li>
-              <li>
-                <a href="#">Chicago rapid response network</a>
-                <span className="meta">External</span>
-              </li>
-            </ul>
-          </div>
+          <p className="lede">{t.group.noAsks}</p>
         );
 
       case "contact":
         return (
           <div className="two-col">
             <div>
-              <p className="lede">
-                Questions, ideas, or something the group should know? This
-                goes straight to the{" "}
-                {G.secretary ? `${G.name} secretary` : "group"}, with a copy
-                to the shared Senn Parents inbox so nothing gets lost.
-              </p>
-              <div className="route-note">
-                Routes to: <b>{G.secretary ?? "Senn Parents inbox"}</b> +
-                sennparents@gmail.com
-              </div>
+              <p className="lede">{t.group.contactIntro}</p>
             </div>
-            <div className="panel">
-              <div className="f">
-                <span className="lbl">Your name</span>
-                <input type="text" placeholder="First and last" />
-              </div>
-              <div className="f">
-                <span className="lbl">Email</span>
-                <input type="email" placeholder="you@email.com" />
-              </div>
-              <div className="f">
-                <span className="lbl">Message</span>
-                <textarea rows={4} placeholder="What's on your mind?" />
-              </div>
-              <button className="btn btn-green" style={{ width: "100%" }}>
-                Send to {G.name}
-              </button>
-            </div>
+            <ContactForm group={G.slug} name={name} />
           </div>
         );
 
-      default:
-        return null;
+      default: {
+        const intro = loc(lang, G.es, `intro.${key}`, G.intros[key]);
+        const hasLinks = links.some((l) => l.section === key);
+        return (
+          <div className="panel">
+            {intro ? <p style={{ whiteSpace: "pre-line" }}>{intro}</p> : null}
+            {hasLinks ? (
+              <div style={intro ? { marginTop: "1rem" } : undefined}>{linkList(key)}</div>
+            ) : null}
+          </div>
+        );
+      }
     }
   };
 
   return (
     <div className="gp" style={{ "--accent": G.color } as React.CSSProperties}>
-      <Nav links={navLinks} />
+      <Nav
+        links={navLinks}
+        brandHref={path("/")}
+        switchTo={localePath(lang === "en" ? "es" : "en", `/groups/${G.slug}`)}
+      />
 
       <header
         className="g-hero"
@@ -389,17 +351,21 @@ export default function GroupPage({ group }: { group: Group }) {
       >
         <div className="wrap">
           <p className="kicker">
-            {G.parent ? `Subcommittee of ${groupFull(G.parent)}` : "Senn Parents"}
+            {G.parent && tools.bySlug.has(G.parent)
+              ? t.group.subOf(tools.full(G.parent))
+              : t.group.home}
           </p>
-          <h1>{G.full}</h1>
-          <p>{G.blurb}</p>
+          <h1>{full}</h1>
+          <p>{loc(lang, G.es, "blurb", G.blurb)}</p>
           <div className="actions">
             <Link href={joinHref} className="btn btn-gold">
-              Join this group
+              {t.group.joinThis}
             </Link>
-            <a href="#events" className="btn btn-line">
-              See their events
-            </a>
+            {sections.includes("events") ? (
+              <a href="#events" className="btn btn-line">
+                {t.group.seeEvents}
+              </a>
+            ) : null}
           </div>
         </div>
       </header>
@@ -408,10 +374,10 @@ export default function GroupPage({ group }: { group: Group }) {
         <div className="subnav-inner" ref={subnavRef}>
           {sections.map((k) => (
             <a key={k} href={`#${k}`}>
-              {SECTION_LABELS[k]}
+              {t.sections[k]}
             </a>
           ))}
-          <a href="#join">Join</a>
+          <a href="#join">{t.group.join}</a>
         </div>
       </div>
 
@@ -422,11 +388,11 @@ export default function GroupPage({ group }: { group: Group }) {
               <div className="sec-head">
                 <div>
                   <div className="rule"></div>
-                  <h2>{SECTION_LABELS[k]}</h2>
+                  <h2>{t.sections[k]}</h2>
                 </div>
                 {k === "events" ? (
-                  <a href="#" className="link-more">
-                    Add to your calendar &rarr;
+                  <a href={`/calendar.ics?group=${G.slug}`} className="link-more">
+                    {t.group.addYourCal} &rarr;
                   </a>
                 ) : null}
               </div>
@@ -437,22 +403,21 @@ export default function GroupPage({ group }: { group: Group }) {
 
         <section className="join-strip" id="join">
           <div className="wrap">
-            <p className="eyebrow">Same form, every group</p>
-            <h2>Join {G.name}</h2>
+            <p className="eyebrow">{t.group.joinEyebrow}</p>
+            <h2>{t.group.joinX(name)}</h2>
             <p>
-              One signup covers every parent group at Senn.
-              {G.joinable
-                ? " This one is prechecked for you. Add others if you want them."
-                : " This group is information-only for now, but the form covers every other group."}
+              {t.group.joinBody}
+              {G.joinable ? t.group.joinBodyYes : t.group.joinBodyNo}
             </p>
             <Link href={joinHref} className="btn btn-gold">
-              Go to the signup
+              {t.group.goSignup}
             </Link>
           </div>
         </section>
       </main>
 
       <UmbrellaFooter />
+      <EventSheet ev={sheetEvent} onClose={() => setSheetId(null)} />
     </div>
   );
 }

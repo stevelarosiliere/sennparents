@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
-import {
-  GROUPS,
-  TAGS,
-  fmtDate,
-  type GroupSlug,
-} from "@/lib/umbrella-data";
+import { TAG_COLORS, type GroupSlug } from "@/lib/umbrella-data";
+import { fmtDate } from "@/lib/i18n/format";
+import { DICTS } from "@/lib/i18n/dict";
+import { useGroups } from "@/components/GroupsProvider";
+import SpanishEditor from "@/components/staff/SpanishEditor";
+import SubmissionCard from "@/components/staff/SubmissionCard";
 import { chicagoToday, to12h, to24h } from "@/lib/time";
 import { errorText } from "@/lib/errors";
 
@@ -65,7 +65,7 @@ function fromDoc(e: Doc<"events">): Draft {
     virtual: e.place.virtual ?? "",
     body: e.body,
     rsvp: e.rsvp,
-    published: e.published,
+    published: e.status === "published",
   };
 }
 
@@ -87,7 +87,7 @@ function toArgs(d: Draft) {
     },
     body: d.body.trim(),
     rsvp: d.rsvp,
-    published: d.published,
+    status: d.published ? ("published" as const) : ("draft" as const),
   };
 }
 
@@ -98,14 +98,19 @@ function toggle<T>(list: T[], item: T) {
 function EventForm({
   group,
   isAdmin,
+  canReview,
   editing,
   onDone,
 }: {
   group: GroupSlug;
   isAdmin: boolean;
+  canReview: boolean;
   editing: Doc<"events"> | null;
   onDone: () => void;
 }) {
+  const groups = useGroups() ?? [];
+  const approve = useMutation(api.events.approve);
+  const waiting = editing?.status === "pending" || editing?.status === "rejected";
   const create = useMutation(api.events.create);
   const update = useMutation(api.events.update);
   const [d, setD] = useState<Draft>(editing ? fromDoc(editing) : BLANK);
@@ -114,13 +119,14 @@ function EventForm({
   const set = <K extends keyof Draft>(k: K, value: Draft[K]) =>
     setD((prev) => ({ ...prev, [k]: value }));
 
-  const save = async (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent, andApprove = false) => {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
       if (editing) await update({ id: editing._id, ...toArgs(d) });
       else await create({ group, ...toArgs(d) });
+      if (andApprove && editing) await approve({ id: editing._id });
       onDone();
     } catch (err) {
       setError(errorText(err));
@@ -175,14 +181,14 @@ function EventForm({
       <div className="full">
         <span className="lbl">Type</span>
         <div className="chips">
-          {Object.entries(TAGS).map(([key, t]) => (
+          {Object.keys(TAG_COLORS).map((key) => (
             <label className="chip" key={key}>
               <input
                 type="checkbox"
                 checked={d.tags.includes(key as Tag)}
                 onChange={() => set("tags", toggle(d.tags, key as Tag))}
               />
-              {t.label}
+              {DICTS.en.tags[key]}
             </label>
           ))}
         </div>
@@ -277,7 +283,7 @@ function EventForm({
         <div className="full">
           <span className="lbl">Also hosted by (optional)</span>
           <div className="chips">
-            {GROUPS.filter((g) => g.slug !== group).map((g) => (
+            {groups.filter((g) => g.slug !== group).map((g) => (
               <label className="chip" key={g.slug}>
                 <input
                   type="checkbox"
@@ -297,20 +303,42 @@ function EventForm({
           checked={d.rsvp}
           onChange={(e) => set("rsvp", e.target.checked)}
         />
-        Show a sign-up button
+        Needs volunteers (shows the sign-up slots)
       </label>
-      <label className="check-line">
-        <input
-          type="checkbox"
-          checked={d.published}
-          onChange={(e) => set("published", e.target.checked)}
-        />
-        Published (uncheck to save as a draft)
-      </label>
+      {waiting ? (
+        <p className="full" style={{ color: "var(--ink-60)" }}>
+          {editing?.status === "pending"
+            ? "A parent sent this in. Saving keeps it in the approval queue."
+            : "This was turned down. Saving keeps it off the calendar."}
+        </p>
+      ) : (
+        <label className="check-line">
+          <input
+            type="checkbox"
+            checked={d.published}
+            onChange={(e) => set("published", e.target.checked)}
+          />
+          Published (uncheck to save as a draft)
+        </label>
+      )}
 
       {error ? <p className="form-error full">{error}</p> : null}
       <div className="dash-form-foot">
-        <button className="dash-btn" type="submit" disabled={busy}>
+        {waiting && canReview ? (
+          <button
+            className="dash-btn"
+            type="button"
+            disabled={busy}
+            onClick={(e) => void save(e, true)}
+          >
+            Save and approve
+          </button>
+        ) : null}
+        <button
+          className={waiting && canReview ? "dash-btn dash-btn-quiet" : "dash-btn"}
+          type="submit"
+          disabled={busy}
+        >
           {busy ? "Saving…" : editing ? "Save changes" : "Post event"}
         </button>
         <button className="dash-btn dash-btn-quiet" type="button" onClick={onDone}>
@@ -321,12 +349,22 @@ function EventForm({
   );
 }
 
+function StatusPill({ e, today }: { e: Doc<"events">; today: string }) {
+  if (e.status === "pending") return <span className="status-pill waiting">Waiting</span>;
+  if (e.status === "rejected") return <span className="status-pill past">Turned down</span>;
+  if (e.date < today) return <span className="status-pill past">Past</span>;
+  if (e.status === "published") return <span className="status-pill">Live</span>;
+  return <span className="status-pill draft">Draft</span>;
+}
+
 export default function GroupEvents({
   group,
   isAdmin,
+  canReview,
 }: {
   group: GroupSlug;
   isAdmin: boolean;
+  canReview: boolean;
 }) {
   const events = useQuery(api.events.listForGroup, { group });
   const remove = useMutation(api.events.remove);
@@ -338,18 +376,44 @@ export default function GroupEvents({
     const editing =
       mode === "new" ? null : (events?.find((e) => e._id === mode) ?? null);
     return (
-      <EventForm
-        key={mode}
-        group={group}
-        isAdmin={isAdmin}
-        editing={editing}
-        onDone={() => setMode("list")}
-      />
+      <>
+        <EventForm
+          key={mode}
+          group={group}
+          isAdmin={isAdmin}
+          canReview={canReview}
+          editing={editing}
+          onDone={() => setMode("list")}
+        />
+        {editing ? <SpanishEditor table="events" id={editing._id} /> : null}
+      </>
     );
   }
 
+  const pending = (events ?? []).filter((e) => e.status === "pending");
+  const rest = (events ?? []).filter((e) => e.status !== "pending");
+
   return (
     <>
+      {pending.length ? (
+        <div className="dash-section" style={{ marginTop: 0 }}>
+          <h3>Waiting for approval ({pending.length})</h3>
+          <p style={{ color: "var(--ink-60)", marginBottom: "0.9rem" }}>
+            {canReview
+              ? "Parents sent these in. Nothing goes public until you approve it."
+              : "Parents sent these in. A group lead approves them; you can tidy them up first."}
+          </p>
+          {pending.map((e) => (
+            <SubmissionCard
+              key={e._id}
+              e={e}
+              canReview={canReview}
+              onEdit={() => setMode(e._id)}
+            />
+          ))}
+        </div>
+      ) : null}
+
       <div className="dash-toolbar">
         <p>Published events show on the homepage calendar and this group&apos;s page.</p>
         <button className="dash-btn" onClick={() => setMode("new")}>
@@ -359,7 +423,7 @@ export default function GroupEvents({
       <div className="dash-card dash-scroll">
         {events === undefined ? (
           <p>Loading…</p>
-        ) : events.length === 0 ? (
+        ) : rest.length === 0 ? (
           <p>No events yet. Post the first one.</p>
         ) : (
           <table className="dash-table">
@@ -372,7 +436,7 @@ export default function GroupEvents({
               </tr>
             </thead>
             <tbody>
-              {events.map((e) => (
+              {rest.map((e) => (
                 <tr key={e._id}>
                   <td>
                     {fmtDate(e.date)}
@@ -382,16 +446,13 @@ export default function GroupEvents({
                   <td>
                     <strong>{e.title}</strong>
                     <br />
-                    <span style={{ color: "var(--ink-60)" }}>{e.place.name}</span>
+                    <span style={{ color: "var(--ink-60)" }}>
+                      {e.place.name}
+                      {e.submitter ? ` · sent by ${e.submitter.name}` : ""}
+                    </span>
                   </td>
                   <td>
-                    {e.date < today ? (
-                      <span className="status-pill past">Past</span>
-                    ) : e.published ? (
-                      <span className="status-pill">Live</span>
-                    ) : (
-                      <span className="status-pill draft">Draft</span>
-                    )}
+                    <StatusPill e={e} today={today} />
                   </td>
                   <td className="actions">
                     <button

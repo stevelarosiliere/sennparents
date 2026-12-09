@@ -6,15 +6,8 @@ import {
   query,
   type MutationCtx,
 } from "./_generated/server";
-import { requireAdmin, requireGroupRole } from "./lib/access";
-import {
-  GROUP_NAMES,
-  GROUP_SLUGS,
-  JOINABLE_GROUPS,
-  vGroup,
-  vLanguage,
-  type GroupSlug,
-} from "./lib/groups";
+import { allGroups, requireAdmin, requireGroupRole } from "./lib/access";
+import { vGroup, vLanguage, type GroupSlug } from "./lib/groups";
 import {
   emailFrom,
   emailReady,
@@ -26,8 +19,12 @@ import { resend } from "./email";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function cleanGroups(groups: GroupSlug[]) {
-  return [...new Set(groups)].filter((g) => JOINABLE_GROUPS.includes(g));
+/** Drop anything that isn't an active group parents can join. */
+async function cleanGroups(ctx: MutationCtx, groups: GroupSlug[]) {
+  const joinable = new Set(
+    (await allGroups(ctx)).filter((g) => g.joinable).map((g) => g.slug),
+  );
+  return [...new Set(groups)].filter((g) => joinable.has(g));
 }
 
 async function groupsOf(ctx: MutationCtx, subscriberId: Id<"subscribers">) {
@@ -66,7 +63,13 @@ async function sendWelcome(
     return;
   }
   const spanish = sub.language === "es";
-  const names = added.map((g) => GROUP_NAMES[g]).join(", ");
+  const bySlug = new Map((await allGroups(ctx)).map((g) => [g.slug, g]));
+  const names = added
+    .map((s) => {
+      const g = bySlug.get(s);
+      return (spanish ? g?.es?.full : undefined) ?? g?.full ?? s;
+    })
+    .join(", ");
   const { html, text } = renderEmail({
     heading: spanish ? "Ya está en la lista" : "You're on the list",
     body: spanish
@@ -107,7 +110,7 @@ export const subscribe = mutation({
   handler: async (ctx, args) => {
     const email = args.email.trim().toLowerCase();
     const name = args.name.trim();
-    const groups = cleanGroups(args.groups);
+    const groups = await cleanGroups(ctx, args.groups);
     if (!name || name.length > 120) throw new ConvexError("Enter your name");
     if (!EMAIL_RE.test(email) || email.length > 254) {
       throw new ConvexError("Enter a valid email");
@@ -199,7 +202,7 @@ export const updatePreferences = mutation({
   returns: v.null(),
   handler: async (ctx, { token, groups, language }) => {
     const sub = await findByToken(ctx, token);
-    const clean = cleanGroups(groups);
+    const clean = await cleanGroups(ctx, groups);
     await setGroups(ctx, sub._id, clean);
     await ctx.db.patch(sub._id, {
       language,
@@ -299,7 +302,7 @@ export const countsAll = query({
   handler: async (ctx) => {
     await requireAdmin(ctx);
     const byGroup = [];
-    for (const group of GROUP_SLUGS) {
+    for (const { slug: group } of await allGroups(ctx, { archived: true })) {
       const rows = await ctx.db
         .query("subscriptions")
         .withIndex("by_group", (q) => q.eq("group", group))

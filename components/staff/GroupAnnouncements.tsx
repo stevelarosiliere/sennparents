@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Doc, Id } from "@/convex/_generated/dataModel";
-import { fmtDate, type GroupSlug } from "@/lib/umbrella-data";
+import { type GroupSlug } from "@/lib/umbrella-data";
+import { fmtDate } from "@/lib/i18n/format";
 import { chicagoToday } from "@/lib/time";
 import { errorText } from "@/lib/errors";
+import SpanishEditor from "@/components/staff/SpanishEditor";
 
 function AnnouncementForm({
   group,
@@ -105,12 +107,15 @@ export default function GroupAnnouncements({ group }: { group: GroupSlug }) {
     const editing =
       mode === "new" ? null : (rows?.find((a) => a._id === mode) ?? null);
     return (
-      <AnnouncementForm
-        key={mode}
-        group={group}
-        editing={editing}
-        onDone={() => setMode("list")}
-      />
+      <>
+        <AnnouncementForm
+          key={mode}
+          group={group}
+          editing={editing}
+          onDone={() => setMode("list")}
+        />
+        {editing ? <SpanishEditor table="announcements" id={editing._id} /> : null}
+      </>
     );
   }
 

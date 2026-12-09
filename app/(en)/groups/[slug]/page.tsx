@@ -1,42 +1,14 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import GroupPage from "@/components/groups/GroupPage";
-import { GROUPS, GROUP_BY_SLUG } from "@/lib/umbrella-data";
+import GroupServer, { groupMetadata } from "@/components/groups/GroupServer";
 
-export function generateStaticParams() {
-  return GROUPS.map((g) => ({ slug: g.slug }));
+// Edits from the dashboard show up within a minute
+export const revalidate = 60;
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  return groupMetadata((await params).slug, "en");
 }
 
-export const dynamicParams = false;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const g = GROUP_BY_SLUG[slug];
-  if (!g) return {};
-  return {
-    title: `${g.full} — Senn Parents`,
-    description: g.blurb,
-    openGraph: {
-      title: `${g.full} — Senn Parents`,
-      description: g.blurb,
-      type: "website",
-      url: `https://sennparents.com/groups/${g.slug}`,
-      images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
-    },
-  };
-}
-
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const g = GROUP_BY_SLUG[slug];
-  if (!g) notFound();
-  return <GroupPage group={g} />;
+export default async function Page({ params }: Props) {
+  return <GroupServer slug={(await params).slug} />;
 }

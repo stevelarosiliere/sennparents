@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { groupFull, type GroupSlug } from "@/lib/umbrella-data";
+import { type GroupSlug } from "@/lib/umbrella-data";
+import { useGroupTools } from "@/components/GroupsProvider";
 import { errorText } from "@/lib/errors";
 
 type Audience = "all" | "en" | "es";
@@ -21,6 +22,7 @@ export default function GroupEmail({
   group: GroupSlug;
   myEmail?: string;
 }) {
+  const tools = useGroupTools();
   const status = useQuery(api.email.status);
   const count = useQuery(api.subscribers.countForGroup, { group });
   const sends = useQuery(api.email.listSends, { group });
@@ -75,7 +77,7 @@ export default function GroupEmail({
 
       <div className="dash-card dash-form">
         <h3 className="full" style={{ marginBottom: "0.25rem" }}>
-          Email the {groupFull(group)} list
+          Email the {tools.full(group)} list
         </h3>
         <p className="full" style={{ color: "var(--ink-60)", marginBottom: "1rem" }}>
           {count === undefined

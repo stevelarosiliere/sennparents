@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import Shield from "./Shield";
 
 export type NavLink = {
@@ -14,15 +15,19 @@ export type NavLink = {
 export default function Nav({
   brandHref = "/",
   links,
-  toggleLabel = "Toggle menu",
-  staffLabel = "Staff Login",
+  toggleLabel,
+  staffLabel,
+  switchTo,
 }: {
   brandHref?: string;
   links: NavLink[];
   toggleLabel?: string;
   staffLabel?: string;
+  /** The same page in the other language. Adds an English/Español link. */
+  switchTo?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
 
   return (
     <nav>
@@ -33,7 +38,7 @@ export default function Nav({
         </Link>
         <button
           className="nav-toggle"
-          aria-label={toggleLabel}
+          aria-label={toggleLabel ?? t.nav.menu}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
@@ -51,13 +56,25 @@ export default function Nav({
               </Link>
             </li>
           ))}
+          {switchTo ? (
+            <li>
+              <Link
+                href={switchTo}
+                hrefLang={t.nav.otherLang === "English" ? "en" : "es"}
+                lang={t.nav.otherLang === "English" ? "en" : "es"}
+                onClick={() => setOpen(false)}
+              >
+                {t.nav.otherLang}
+              </Link>
+            </li>
+          ) : null}
           <li>
             <Link
               href="/login"
               className="staff-login"
               onClick={() => setOpen(false)}
             >
-              {staffLabel}
+              {staffLabel ?? t.nav.staff}
             </Link>
           </li>
         </ul>

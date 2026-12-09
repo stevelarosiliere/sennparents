@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { GROUPS, groupName, type GroupSlug } from "@/lib/umbrella-data";
+import { type GroupSlug } from "@/lib/umbrella-data";
+import { useGroupTools, useGroups } from "@/components/GroupsProvider";
 import { errorText } from "@/lib/errors";
 
 type Role = "lead" | "editor";
@@ -18,6 +19,8 @@ const ACCOUNT_LABEL = {
 
 /** Everyone with an account, their group roles, and controls to change them. */
 export default function ManageUsers() {
+  const groups = useGroups() ?? [];
+  const tools = useGroupTools();
   const users = useQuery(api.users.listAll);
   const setRole = useMutation(api.users.setGroupRole);
   const [busyId, setBusyId] = useState<Id<"users"> | null>(null);
@@ -65,10 +68,10 @@ export default function ManageUsers() {
                     ) : (
                       u.groups.map((g) => (
                         <span key={g.group} className="role-chip">
-                          {groupName(g.group)} &middot;{" "}
+                          {tools.name(g.group)} &middot;{" "}
                           {g.role === "lead" ? "Lead" : "Editor"}
                           <button
-                            aria-label={`Remove from ${groupName(g.group)}`}
+                            aria-label={`Remove from ${tools.name(g.group)}`}
                             disabled={busyId === u._id}
                             onClick={() => void change(u._id, g.group, null)}
                           >
@@ -93,7 +96,7 @@ export default function ManageUsers() {
                     }
                   >
                     <option value="">Add to group…</option>
-                    {GROUPS.map((g) => (
+                    {groups.map((g) => (
                       <option key={g.slug} value={g.slug}>
                         {g.name}
                       </option>
