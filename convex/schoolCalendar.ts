@@ -303,9 +303,31 @@ export const apply = internalMutation({
   returns: v.string(),
   handler: async (ctx, { items, today, horizon }) => {
     let added = 0, updated = 0, removed = 0, kept = 0;
+    // The owner of whole-school dates: an archived group, so it's editable
+    // in the dashboard but never listed as a parent group.
+    if ((await ctx.db.query("groups").withIndex("by_slug", (q) => q.eq("slug", SCHOOL)).unique()) === null) {
+      const last = await ctx.db.query("groups").withIndex("by_order").order("desc").first();
+      await ctx.db.insert("groups", {
+        slug: SCHOOL,
+        name: "Senn High School",
+        full: "Senn High School calendar",
+        tier: "governance",
+        color: "#4B5563",
+        blurb: "School-wide dates from the Senn High School calendar.",
+        who: "Every Senn family",
+        joinable: false,
+        infoNote: "Imported hourly from sennhs.org.",
+        sections: [],
+        contacts: [],
+        order: (last?.order ?? 0) + 1,
+        archived: true,
+      });
+    }
     const seen = new Set<string>();
     for (const it of items) {
       seen.add(it.uid);
+      const skipped = await ctx.db.query("importSkips").withIndex("by_uid", (q) => q.eq("uid", it.uid)).first();
+      if (skipped) continue;
       const { uid, url, ...fields } = it;
       const sig = signature(fields);
       const row = await ctx.db

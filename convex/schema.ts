@@ -148,6 +148,10 @@ export default defineSchema({
     .index("by_group_status", ["group", "status"])
     .index("by_submitter", ["submitter.email"]),
 
+  // School-calendar events a lead deleted, so the hourly import doesn't
+  // bring them back.
+  importSkips: defineTable({ uid: v.string() }).index("by_uid", ["uid"]),
+
   announcements: defineTable({
     group: vGroup,
     title: v.string(),

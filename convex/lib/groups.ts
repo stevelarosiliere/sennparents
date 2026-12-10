@@ -13,9 +13,10 @@ export const vGroup = v.string();
 export const UNSORTED = "_unsorted";
 
 /* Whole-school dates imported from the Senn High School calendar (no
-   school, Report Card Pick-Up, finals, graduation). Not a parent group, so
-   it has no row in `groups`; lib/umbrella-data.ts names and colors it. */
-export const SCHOOL = "_school";
+   school, Report Card Pick-Up, finals, graduation). A real group row, kept
+   archived so it never shows as a parent group on the site, while admins
+   (and anyone given a role on it) edit its events in the dashboard. */
+export const SCHOOL = "senn";
 
 export const SLUG_RE = /^[a-z][a-z0-9-]{1,29}$/;
 

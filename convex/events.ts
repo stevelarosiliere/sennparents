@@ -247,6 +247,8 @@ export const remove = mutation({
     if (existing === null) return null;
     if (existing.group === UNSORTED) await requireAdmin(ctx);
     else await requireGroupRole(ctx, existing.group, "editor");
+    // Deleted school-calendar events stay deleted: the import skips them.
+    if (existing.source) await ctx.db.insert("importSkips", { uid: existing.source.uid });
     await ctx.db.delete(id);
     return null;
   },

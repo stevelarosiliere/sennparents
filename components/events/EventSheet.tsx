@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useGroupTools } from "@/components/GroupsProvider";
 import { fmtDate, fmtTime, loc, localePath, useLang, useT } from "@/lib/i18n";
 import { downloadIcs, googleCalendarLink } from "@/lib/ics";
-import { mapLink, placeLine, type SennEvent } from "@/lib/umbrella-data";
+import { mapLink, placeLine, SCHOOL, type SennEvent } from "@/lib/umbrella-data";
 
 /** Google Calendar link plus an .ics download for Apple and Outlook. */
 export function AddToCalendar({
@@ -150,7 +150,7 @@ export default function EventSheet({
         >
           <AddToCalendar ev={ev} />
         </div>
-        <p style={{ marginTop: "1rem" }}>
+        {owner === SCHOOL ? null : <p style={{ marginTop: "1rem" }}>
           <Link
             href={localePath(lang, `/groups/${owner}#contact`)}
             className="link-more"
@@ -158,7 +158,7 @@ export default function EventSheet({
           >
             {t.event.ask(tools.name(owner))} &rarr;
           </Link>
-        </p>
+        </p>}
       </div>
     </div>
   );
