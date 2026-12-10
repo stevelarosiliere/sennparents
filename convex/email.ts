@@ -4,6 +4,7 @@ import { components, internal } from "./_generated/api";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { findGroup, requireGroupRole } from "./lib/access";
 import { vGroup } from "./lib/groups";
+import { displayName } from "./lib/names";
 import {
   emailFrom,
   emailReady,
@@ -193,7 +194,7 @@ export const listSends = query({
         audience: s.audience,
         queued: s.queued,
         done: s.done,
-        sentByName: by?.name ?? by?.email,
+        sentByName: displayName(by),
       });
     }
     return out;

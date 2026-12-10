@@ -6,6 +6,7 @@ import { SignOutButton } from "@clerk/nextjs";
 import { useStaffUser } from "@/components/staff/useStaffUser";
 import Shield from "@/components/Shield";
 import RequestGroup from "@/components/staff/RequestGroup";
+import NamePrompt from "@/components/staff/NamePrompt";
 
 export default function PendingPage() {
   const router = useRouter();
@@ -25,6 +26,14 @@ export default function PendingPage() {
     return (
       <main className="auth-page">
         <p className="lede">Loading…</p>
+      </main>
+    );
+  }
+
+  if (!user.firstName && user.role === "pending") {
+    return (
+      <main className="auth-page">
+        <NamePrompt user={user} />
       </main>
     );
   }

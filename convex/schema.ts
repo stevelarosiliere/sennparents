@@ -33,7 +33,13 @@ export default defineSchema({
     // Clerk user ID (the JWT subject)
     externalId: v.string(),
     email: v.optional(v.string()),
+    // Full name from Clerk, kept in sync on sign-in. Not shown anywhere;
+    // the site shows firstName plus the lastName initial instead.
     name: v.optional(v.string()),
+    // Entered by the user (or copied from Clerk on first sign-in). Last
+    // name is optional.
+    firstName: v.optional(v.string()),
+    lastName: v.optional(v.string()),
     // "admin" is a site admin with access to every group. "staff" is any
     // approved account; what they can touch comes from groupRoles.
     role: v.union(

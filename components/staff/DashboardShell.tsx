@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { SignOutButton } from "@clerk/nextjs";
 import { useStaffUser } from "@/components/staff/useStaffUser";
 import Shield from "@/components/Shield";
+import NamePrompt from "@/components/staff/NamePrompt";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 type Role = "admin" | "staff";
@@ -45,6 +46,14 @@ export default function DashboardShell({
     return (
       <main className="auth-page">
         <p className="lede">Loading…</p>
+      </main>
+    );
+  }
+
+  if (!user.firstName) {
+    return (
+      <main className="auth-page">
+        <NamePrompt user={user} />
       </main>
     );
   }

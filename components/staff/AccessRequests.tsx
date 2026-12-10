@@ -68,8 +68,7 @@ export default function AccessRequests({ isAdmin }: { isAdmin: boolean }) {
           return (
             <li key={u._id} className="user-row">
               <div className="user-row-info">
-                <strong>{u.name ?? u.email ?? "Unnamed account"}</strong>
-                {u.name && u.email ? <span>{u.email}</span> : null}
+                <strong>{u.displayName}</strong>
                 <span>
                   {u.requestedGroup
                     ? `Wants to help with ${tools.full(u.requestedGroup)}`

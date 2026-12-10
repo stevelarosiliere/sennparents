@@ -54,8 +54,7 @@ export default function GroupTeam({
             {team.map((m) => (
               <li key={m.userId} className="user-row">
                 <div className="user-row-info">
-                  <strong>{m.name ?? m.email ?? "Unnamed account"}</strong>
-                  {m.name && m.email ? <span>{m.email}</span> : null}
+                  <strong>{m.displayName}</strong>
                   <span>{m.role === "lead" ? "Lead" : "Editor"}</span>
                 </div>
                 <div className="user-row-actions">

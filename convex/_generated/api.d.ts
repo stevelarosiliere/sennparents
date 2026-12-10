@@ -21,6 +21,7 @@ import type * as lib_access from "../lib/access.js";
 import type * as lib_emailTemplate from "../lib/emailTemplate.js";
 import type * as lib_groupSeed from "../lib/groupSeed.js";
 import type * as lib_groups from "../lib/groups.js";
+import type * as lib_names from "../lib/names.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_sampleData from "../lib/sampleData.js";
 import type * as lib_spanish from "../lib/spanish.js";
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   "lib/emailTemplate": typeof lib_emailTemplate;
   "lib/groupSeed": typeof lib_groupSeed;
   "lib/groups": typeof lib_groups;
+  "lib/names": typeof lib_names;
   "lib/notify": typeof lib_notify;
   "lib/sampleData": typeof lib_sampleData;
   "lib/spanish": typeof lib_spanish;

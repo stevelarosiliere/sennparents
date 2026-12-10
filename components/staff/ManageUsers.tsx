@@ -58,8 +58,7 @@ export default function ManageUsers() {
           return (
             <li key={u._id} className="user-row">
               <div className="user-row-info">
-                <strong>{u.name ?? u.email ?? "Unnamed account"}</strong>
-                {u.name && u.email ? <span>{u.email}</span> : null}
+                <strong>{u.displayName}</strong>
                 <span>{ACCOUNT_LABEL[u.role]}</span>
                 {u.role !== "admin" ? (
                   <div className="user-row-groups">

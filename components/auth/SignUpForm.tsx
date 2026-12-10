@@ -88,7 +88,7 @@ export default function SignUpForm() {
     setError(null);
     const { error } = await signUp.create({
       emailAddress: email.trim(),
-      firstName: firstName.trim() || undefined,
+      firstName: firstName.trim(),
       lastName: lastName.trim() || undefined,
     });
     if (error) {
@@ -223,12 +223,13 @@ export default function SignUpForm() {
             <span className="lbl">First name</span>
             <input
               autoComplete="given-name"
+              required
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
             />
           </label>
           <label className="f">
-            <span className="lbl">Last name</span>
+            <span className="lbl">Last name (optional)</span>
             <input
               autoComplete="family-name"
               value={lastName}

@@ -11,6 +11,7 @@ import {
   roleInGroup,
 } from "./lib/access";
 import { vGroup, vGroupRole } from "./lib/groups";
+import { displayName } from "./lib/names";
 
 const roleValidator = v.union(
   v.literal("pending"),
@@ -30,6 +31,8 @@ export const current = query({
       externalId: v.string(),
       email: v.optional(v.string()),
       name: v.optional(v.string()),
+      firstName: v.optional(v.string()),
+      lastName: v.optional(v.string()),
       role: roleValidator,
       requestedGroup: v.optional(vGroup),
     }),
@@ -41,7 +44,9 @@ export const current = query({
 
 /**
  * Create the user's row on first sign-in (role starts as "pending").
- * On later calls, just keeps email/name in sync — never touches role.
+ * On later calls, keeps email and the Clerk name in sync and never touches
+ * role. First and last name come from Clerk only when the row has none,
+ * so a name the user typed into the dashboard wins.
  */
 export const ensure = mutation({
   args: {},
@@ -55,16 +60,18 @@ export const ensure = mutation({
       .withIndex("by_externalId", (q) => q.eq("externalId", identity.subject))
       .unique();
 
+    const first = identity.givenName?.trim() || undefined;
+    const last = identity.familyName?.trim() || undefined;
+
     if (existing !== null) {
-      if (
-        existing.email !== identity.email ||
-        existing.name !== identity.name
-      ) {
-        await ctx.db.patch(existing._id, {
-          email: identity.email,
-          name: identity.name,
-        });
+      const patch: Partial<Doc<"users">> = {};
+      if (existing.email !== identity.email) patch.email = identity.email;
+      if (existing.name !== identity.name) patch.name = identity.name;
+      if (!existing.firstName && first) {
+        patch.firstName = first;
+        patch.lastName = last;
       }
+      if (Object.keys(patch).length > 0) await ctx.db.patch(existing._id, patch);
       return existing._id;
     }
 
@@ -72,8 +79,28 @@ export const ensure = mutation({
       externalId: identity.subject,
       email: identity.email,
       name: identity.name,
+      firstName: first,
+      lastName: last,
       role: "pending",
     });
+  },
+});
+
+/** Save the caller's own first name and (optional) last name. */
+export const setName = mutation({
+  args: { firstName: v.string(), lastName: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const caller = await getCaller(ctx);
+    if (caller === null) throw new ConvexError("Not signed in");
+    const firstName = args.firstName.trim();
+    const lastName = args.lastName?.trim() || undefined;
+    if (!firstName) throw new ConvexError("Enter your first name");
+    if (firstName.length > 60 || (lastName?.length ?? 0) > 60) {
+      throw new ConvexError("That name is too long");
+    }
+    await ctx.db.patch(caller._id, { firstName, lastName });
+    return null;
   },
 });
 
@@ -130,8 +157,7 @@ export const requestGroup = mutation({
 const requestRow = v.object({
   _id: v.id("users"),
   _creationTime: v.number(),
-  email: v.optional(v.string()),
-  name: v.optional(v.string()),
+  displayName: v.string(),
   role: roleValidator,
   requestedGroup: v.optional(vGroup),
 });
@@ -149,8 +175,7 @@ export const listRequests = query({
     const toRow = (u: Doc<"users">) => ({
       _id: u._id,
       _creationTime: u._creationTime,
-      email: u.email,
-      name: u.name,
+      displayName: displayName(u),
       role: u.role,
       requestedGroup: u.requestedGroup,
     });
@@ -265,8 +290,7 @@ export const listAll = query({
     v.object({
       _id: v.id("users"),
       _creationTime: v.number(),
-      email: v.optional(v.string()),
-      name: v.optional(v.string()),
+      displayName: v.string(),
       role: roleValidator,
       groups: v.array(v.object({ group: vGroup, role: vGroupRole })),
     }),
@@ -279,8 +303,7 @@ export const listAll = query({
     return users.map((u) => ({
       _id: u._id,
       _creationTime: u._creationTime,
-      email: u.email,
-      name: u.name,
+      displayName: displayName(u),
       role: u.role,
       groups: roles
         .filter((r) => r.userId === u._id)
@@ -289,14 +312,16 @@ export const listAll = query({
   },
 });
 
-/** Leads and editors on one group. Lead or admin only. */
+/**
+ * Leads and editors on one group. Lead or admin only. Site admins are left
+ * out: they can act on every group, so listing them here is noise.
+ */
 export const team = query({
   args: { group: vGroup },
   returns: v.array(
     v.object({
       userId: v.id("users"),
-      email: v.optional(v.string()),
-      name: v.optional(v.string()),
+      displayName: v.string(),
       role: vGroupRole,
     }),
   ),
@@ -309,8 +334,8 @@ export const team = query({
     const out = [];
     for (const r of rows) {
       const u = await ctx.db.get(r.userId);
-      if (u === null) continue;
-      out.push({ userId: u._id, email: u.email, name: u.name, role: r.role });
+      if (u === null || u.role === "admin") continue;
+      out.push({ userId: u._id, displayName: displayName(u), role: r.role });
     }
     return out.sort((a, b) =>
       a.role === b.role ? 0 : a.role === "lead" ? -1 : 1,
