@@ -18,14 +18,14 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://sennparents.com/es",
     locale: "es_US",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
   alternates: { languages: { en: "/" } },
   twitter: {
     card: "summary_large_image",
     title: "Senn Parents",
     description: DESCRIPTION,
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

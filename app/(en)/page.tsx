@@ -16,7 +16,7 @@ export const metadata: Metadata = {
       "Every parent group at Nicholas Senn High School, one place to find them, one form to join any of them.",
     type: "website",
     url: "https://sennparents.com",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
   alternates: { languages: { es: "/es" } },
   twitter: {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     title: "Senn Parents",
     description:
       "Every parent group at Nicholas Senn High School, one place to find them, one form to join any of them.",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

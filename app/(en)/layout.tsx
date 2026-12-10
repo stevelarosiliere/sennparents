@@ -7,9 +7,14 @@ import "../globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://sennparents.com"),
   icons: {
-    icon: "/Brand-Assets/Logo/Social/sp-shield.jpg",
-    apple: "/Brand-Assets/Logo/Social/sp-shield.jpg",
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
+  openGraph: { images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", images: ["/og-image.png"] },
 };
 
 export default function EnglishLayout({
