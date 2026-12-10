@@ -225,6 +225,12 @@ export function classify(raw: Raw, today: string, horizon: string): Imported | n
       if (end && end !== time) ends = end;
     }
   }
+  // Friends of Senn meets at 6:30 PM (confirmed by the parent group,
+  // Dec 2026). The school calendar's one-off entries say 6:00.
+  if (rule.group === "fos" && time !== "All day") {
+    time = "6:30 PM";
+    ends = undefined;
+  }
   if (tbd) notes.push("Location to be confirmed.");
   const desc = describe(raw);
   if (desc && desc !== summary) notes.push(desc);
