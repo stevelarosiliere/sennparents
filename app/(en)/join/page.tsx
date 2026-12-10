@@ -11,7 +11,7 @@ export const metadata: Metadata = {
       "Learn how Title I works at Senn High School, what the PAC does, and how to become a member.",
     type: "website",
     url: "https://sennparents.com/playbook",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

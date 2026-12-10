@@ -10,7 +10,7 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: "Survey Results 2026-27 | Senn Parents",
   description: DESCRIPTION,
-  alternates: { languages: { es: "/es/survey-results" } },
+  alternates: { canonical: "/survey-results", languages: { es: "/es/survey-results" } },
   openGraph: {
     title: "What 68 Senn families told us",
     description: DESCRIPTION,

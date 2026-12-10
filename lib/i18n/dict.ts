@@ -64,6 +64,7 @@ const en = {
     joinCta: "Join a group",
     survey: "See what 68 families told us",
     surveyHref: "/survey-results",
+    newToSenn: "Choosing a high school? Why families pick Senn",
     language: "Language",
     nextUp: "Next up",
     nothingYet: "Nothing posted yet",
@@ -246,6 +247,7 @@ const en = {
     events: "Events",
     join: "Join",
     submit: "Submit an event",
+    about: "About Senn High School",
     auto: "",
   },
 };
@@ -312,6 +314,7 @@ const es: Dict = {
     joinCta: "Únase a un grupo",
     survey: "Vea lo que nos dijeron 68 familias",
     surveyHref: "/es/survey-results",
+    newToSenn: "¿Eligiendo escuela secundaria? Por qué las familias eligen Senn",
     language: "Idioma",
     nextUp: "Próximamente",
     nothingYet: "Todavía no hay nada publicado",
@@ -494,6 +497,7 @@ const es: Dict = {
     events: "Eventos",
     join: "Únase",
     submit: "Enviar un evento",
+    about: "Acerca de la Escuela Senn",
     auto: "Parte del contenido de este sitio se tradujo automáticamente del inglés.",
   },
 };

@@ -3,6 +3,7 @@ import { figtree } from "../fonts";
 import ConvexClientProvider from "../../components/ConvexClientProvider";
 import { LangProvider } from "../../lib/i18n";
 import "../globals.css";
+import SiteJsonLd from "../../components/seo/SiteJsonLd";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sennparents.com"),
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-touch-icon.png",
   },
+  alternates: { canonical: "./" },
   openGraph: { images: ["/og-image.png"] },
   twitter: { card: "summary_large_image", images: ["/og-image.png"] },
 };
@@ -25,6 +27,7 @@ export default function EnglishLayout({
   return (
     <html lang="en" className={figtree.variable}>
       <body>
+        <SiteJsonLd lang="en" />
         <ConvexClientProvider>
           <LangProvider lang="en">{children}</LangProvider>
         </ConvexClientProvider>

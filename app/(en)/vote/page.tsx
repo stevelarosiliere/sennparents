@@ -12,7 +12,7 @@ export const metadata: Metadata = {
       "100+ families responded. Now help us decide what to do first with Title I funds.",
     type: "website",
     url: "https://sennparents.com/vote",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

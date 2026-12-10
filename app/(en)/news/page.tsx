@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: DICTS.en.news.meta,
   description: DICTS.en.news.lede,
-  alternates: { languages: { es: "/es/news" } },
+  alternates: { canonical: "/news", languages: { es: "/es/news" } },
 };
 
 export default function Page() {

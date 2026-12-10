@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: DICTS.es.submit.meta,
   description: DICTS.es.submit.lede,
-  alternates: { languages: { en: "/events/submit" } },
+  alternates: { canonical: "/es/events/submit", languages: { en: "/events/submit" } },
 };
 
 export default function Page() {

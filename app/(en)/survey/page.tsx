@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     description:
       "Two minutes. Tell the Senn Parent Advisory Council what your family needs this school year.",
     url: "https://sennparents.com/survey",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

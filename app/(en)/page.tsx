@@ -5,25 +5,25 @@ import HomeServer from "@/components/home/HomeServer";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Senn Parents | Every parent group at Senn, one front door",
+  title: "Senn Parents | The community hub for Senn High School parents, Edgewater Chicago",
   description:
-    "Every parent group at Nicholas Senn High School, one place to find them, one form to join any of them.",
+    "Senn Parents is the community hub for Senn parents: every parent group, event and volunteer ask at Nicholas Senn High School in Chicago's Edgewater neighborhood, in one place.",
   keywords:
     "Senn High School, Parent Advisory Council, PAC, LSC, BAC, Friends of Senn, Title I, Chicago, Rogers Park, Edgewater, parent engagement, CPS, Nicholas Senn",
   openGraph: {
-    title: "Senn Parents",
+    title: "Senn Parents: the community hub for Senn parents",
     description:
-      "Every parent group at Nicholas Senn High School, one place to find them, one form to join any of them.",
+      "Senn Parents is the community hub for Senn parents: every parent group, event and volunteer ask at Nicholas Senn High School in Chicago's Edgewater neighborhood, in one place.",
     type: "website",
     url: "https://sennparents.com",
     images: ["/og-image.png"],
   },
-  alternates: { languages: { es: "/es" } },
+  alternates: { canonical: "/", languages: { es: "/es" } },
   twitter: {
     card: "summary_large_image",
-    title: "Senn Parents",
+    title: "Senn Parents: the community hub for Senn parents",
     description:
-      "Every parent group at Nicholas Senn High School, one place to find them, one form to join any of them.",
+      "Senn Parents is the community hub for Senn parents: every parent group, event and volunteer ask at Nicholas Senn High School in Chicago's Edgewater neighborhood, in one place.",
     images: ["/og-image.png"],
   },
 };

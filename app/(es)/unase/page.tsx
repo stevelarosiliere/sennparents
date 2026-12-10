@@ -11,7 +11,7 @@ export const metadata: Metadata = {
       "Aprenda cómo funciona el Título I en Senn High School, qué hace el CAP y cómo convertirse en miembro.",
     type: "website",
     url: "https://sennparents.com/unase",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

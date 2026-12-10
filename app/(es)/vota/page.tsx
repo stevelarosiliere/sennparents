@@ -12,7 +12,7 @@ export const metadata: Metadata = {
       "Más de 100 familias respondieron. Ahora ayúdenos a decidir qué hacer primero con los fondos del Título I.",
     type: "website",
     url: "https://sennparents.com/vota",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
       "Past meeting minutes for the Nicholas Senn High School Parent Advisory Council.",
     type: "website",
     url: "https://sennparents.com/minutes",
-    images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+    images: ["/og-image.png"],
   },
 };
 

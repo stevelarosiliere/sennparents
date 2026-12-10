@@ -22,6 +22,7 @@ export async function groupMetadata(slug: string, lang: Lang): Promise<Metadata>
     title: `${full} | Senn Parents`,
     description: blurb,
     alternates: {
+      canonical: url,
       languages: lang === "es" ? { en: `/groups/${g.slug}` } : { es: `/es/groups/${g.slug}` },
     },
     openGraph: {
@@ -29,7 +30,7 @@ export async function groupMetadata(slug: string, lang: Lang): Promise<Metadata>
       description: blurb,
       type: "website",
       url,
-      images: ["/Brand-Assets/Logo/senn-parents-final.jpg"],
+      images: ["/og-image.png"],
     },
   };
 }

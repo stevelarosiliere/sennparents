@@ -213,7 +213,12 @@ export default function UmbrellaHome({
                 {t.home.survey}
               </Link>
             </div>
-            <p style={{ marginTop: "1.5rem" }}>
+            <p style={{ marginTop: "1.25rem" }}>
+              <Link href={localePath(lang, "/senn-high-school")} style={{ color: "var(--white)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: "3px" }}>
+                {t.home.newToSenn} &rarr;
+              </Link>
+            </p>
+            <p style={{ marginTop: "1rem" }}>
               <span className="translate">
                 <span aria-hidden="true">&#127760;</span>
                 <Link href={lang === "en" ? "/es" : "/"} lang={lang === "en" ? "es" : "en"}>

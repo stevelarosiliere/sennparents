@@ -5,7 +5,7 @@ import HomeServer from "@/components/home/HomeServer";
 export const revalidate = 60;
 
 const DESCRIPTION =
-  "Todos los grupos de padres de la Escuela Secundaria Nicholas Senn en un solo lugar, con un solo formulario para unirse a cualquiera.";
+  "Senn Parents es el centro comunitario para los padres de Senn: todos los grupos de padres, eventos y oportunidades de voluntariado de la Escuela Secundaria Nicholas Senn, en Edgewater, Chicago, en un solo lugar.";
 
 export const metadata: Metadata = {
   title: "Senn Parents | Todos los grupos de padres de Senn en un solo lugar",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     locale: "es_US",
     images: ["/og-image.png"],
   },
-  alternates: { languages: { en: "/" } },
+  alternates: { canonical: "/es", languages: { en: "/" } },
   twitter: {
     card: "summary_large_image",
     title: "Senn Parents",

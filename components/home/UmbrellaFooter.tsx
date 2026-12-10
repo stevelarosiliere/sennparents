@@ -28,6 +28,7 @@ export default function UmbrellaFooter() {
             ))}
             <Link href={path("/#calendar")}>{t.footer.events}</Link>
             <Link href={path("/events/submit")}>{t.footer.submit}</Link>
+            <Link href={path("/senn-high-school")}>{t.footer.about}</Link>
             <Link href={path("/#join")}>{t.footer.join}</Link>
           </div>
         </div>
