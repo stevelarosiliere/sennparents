@@ -52,6 +52,8 @@ export function fmtDate(iso: string, lang: Lang = "en") {
 /** "7:00 PM" -> "7:00 p. m." in Spanish. */
 export function fmtTime(label: string, lang: Lang = "en") {
   if (lang === "en") return label;
+  if (label === "All day") return "Todo el día";
+  if (label === "Time TBD") return "Hora por confirmar";
   const e = DICTS.es.event;
   return label.replace(/\s*PM$/i, ` ${e.pm}`).replace(/\s*AM$/i, ` ${e.am}`);
 }

@@ -130,9 +130,20 @@ export default defineSchema({
     ),
     reviewedBy: v.optional(v.id("users")),
     rejectNote: v.optional(v.string()),
+    // Imported from the Senn High School calendar (convex/schoolCalendar.ts).
+    // `sig` is what the import last wrote, so lead edits can be detected.
+    source: v.optional(
+      v.object({
+        kind: v.literal("sennhs"),
+        uid: v.string(),
+        url: v.string(),
+        sig: v.string(),
+      }),
+    ),
     ...spanish,
   })
     .index("by_status_date", ["status", "date"])
+    .index("by_source_uid", ["source.uid"])
     .index("by_group_date", ["group", "date"])
     .index("by_group_status", ["group", "status"])
     .index("by_submitter", ["submitter.email"]),

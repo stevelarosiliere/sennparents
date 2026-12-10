@@ -12,6 +12,11 @@ export const vGroup = v.string();
    collide. Site admins sort these. */
 export const UNSORTED = "_unsorted";
 
+/* Whole-school dates imported from the Senn High School calendar (no
+   school, Report Card Pick-Up, finals, graduation). Not a parent group, so
+   it has no row in `groups`; lib/umbrella-data.ts names and colors it. */
+export const SCHOOL = "_school";
+
 export const SLUG_RE = /^[a-z][a-z0-9-]{1,29}$/;
 
 /* The three bands the homepage groups are arranged in. Display names and
@@ -62,6 +67,7 @@ export const TAG_SLUGS = [
   "fundraiser",
   "social",
   "training",
+  "school",
 ] as const;
 export const vTag = v.union(...TAG_SLUGS.map((s) => v.literal(s)));
 

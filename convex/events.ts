@@ -66,7 +66,7 @@ export const listUpcoming = query({
       .withIndex("by_status_date", (q) =>
         q.eq("status", "published").gte("date", from),
       )
-      .take(100);
+      .take(400);
     return rows.map(toPublic);
   },
 });

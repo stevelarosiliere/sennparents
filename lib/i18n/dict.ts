@@ -38,6 +38,7 @@ const en = {
     fundraiser: "Fundraiser",
     social: "Social",
     training: "Training",
+    school: "School calendar",
   } as Record<string, string>,
   sections: {
     announcements: "Announcements",
@@ -285,6 +286,7 @@ const es: Dict = {
     fundraiser: "Recaudación",
     social: "Social",
     training: "Capacitación",
+    school: "Calendario escolar",
   },
   sections: {
     announcements: "Anuncios",

@@ -28,6 +28,8 @@ import type * as lib_spanish from "../lib/spanish.js";
 import type * as migrations from "../migrations.js";
 import type * as seed from "../seed.js";
 import type * as subscribers from "../subscribers.js";
+import type * as crons from "../crons.js";
+import type * as schoolCalendar from "../schoolCalendar.js";
 import type * as translate from "../translate.js";
 import type * as users from "../users.js";
 
@@ -58,6 +60,8 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   seed: typeof seed;
   subscribers: typeof subscribers;
+  crons: typeof crons;
+  schoolCalendar: typeof schoolCalendar;
   translate: typeof translate;
   users: typeof users;
 }>;

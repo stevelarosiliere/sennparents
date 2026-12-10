@@ -9,7 +9,8 @@ import { DICTS } from "./i18n/dict";
 import { loc } from "./i18n/format";
 
 export type { GroupSlug };
-export { TIER_SLUGS, UNSORTED } from "../convex/lib/groups";
+export { TIER_SLUGS, UNSORTED, SCHOOL } from "../convex/lib/groups";
+import { SCHOOL } from "../convex/lib/groups";
 
 type Lang = "en" | "es";
 
@@ -47,24 +48,32 @@ export const TAG_COLORS: Record<string, string> = {
   fundraiser: "var(--fos)",
   social: "var(--arts)",
   training: "var(--icewatch)",
+  school: "#4B5563",
 };
+
+/* Imported whole-school dates have no group row; name and color them here. */
+const SCHOOL_NAME = { en: "Senn High School", es: "Escuela Senn" };
+const SCHOOL_COLOR = "#4B5563";
 
 /** Group lookups that read from the groups list instead of a constant. */
 export function groupTools(groups: Group[], lang: Lang = "en") {
   const bySlug = new Map(groups.map((g) => [g.slug, g]));
   const name = (slug: string) => {
     const g = bySlug.get(slug);
+    if (!g && slug === SCHOOL) return SCHOOL_NAME[lang];
     return g ? loc(lang, g.es, "name", g.name) : slug;
   };
   const full = (slug: string) => {
     const g = bySlug.get(slug);
+    if (!g && slug === SCHOOL) return SCHOOL_NAME[lang];
     return g ? loc(lang, g.es, "full", g.full) : slug;
   };
   return {
     bySlug,
     name,
     full,
-    color: (slug: string) => bySlug.get(slug)?.color ?? "var(--ink-40)",
+    color: (slug: string) =>
+      bySlug.get(slug)?.color ?? (slug === SCHOOL ? SCHOOL_COLOR : "var(--ink-40)"),
     inTier: (tier: string) => groups.filter((g) => g.tier === tier),
     joinable: () => groups.filter((g) => g.joinable),
   };
@@ -76,7 +85,7 @@ export function placeLine(ev: SennEvent, lang: Lang = "en") {
   const p = ev.place;
   if (p.kind === "virtual") return DICTS[lang].event.virtual;
   const name = loc(lang, ev.es, "place", p.name);
-  if (p.kind === "offsite") return `${name} · ${p.address}`;
+  if (p.kind === "offsite") return p.address ? `${name} · ${p.address}` : name;
   const room = loc(lang, ev.es, "room", p.room);
   return room ? `${name} · ${room}` : name;
 }
@@ -84,7 +93,9 @@ export function placeLine(ev: SennEvent, lang: Lang = "en") {
 export function mapLink(ev: SennEvent) {
   const p = ev.place;
   if (p.kind === "offsite")
-    return `https://maps.google.com/?q=${encodeURIComponent(p.address ?? "")}`;
+    return p.address
+      ? `https://maps.google.com/?q=${encodeURIComponent(p.address)}`
+      : null;
   if (p.kind === "senn")
     return `https://maps.google.com/?q=${encodeURIComponent(
       "Nicholas Senn High School, 5900 N Glenwood Ave, Chicago IL 60660"
