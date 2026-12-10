@@ -121,6 +121,37 @@ nav { position: sticky; top: 0; z-index: 200; padding: 0.85rem 0; background: va
     gap: 1.5rem;
     padding: 3rem 1.5rem;
 }
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 2.25rem 2rem;
+}
+.auth-card-center { text-align: center; }
+.auth-card h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+.auth-sub { color: var(--ink-60); margin-bottom: 1.5rem; }
+.auth-sub strong { color: var(--ink); }
+.auth-submit { width: 100%; justify-content: center; }
+.auth-submit:disabled { opacity: 0.55; cursor: default; transform: none; box-shadow: none; }
+.auth-code { font-size: 1.4rem !important; letter-spacing: 0.4em; text-align: center; }
+.auth-waiting { font-weight: 600; color: var(--green); margin-bottom: 1rem; }
+.auth-alt { margin-top: 1.25rem; font-size: 0.9rem; color: var(--ink-60); text-align: center; }
+.auth-alt a, .auth-link, .form-error a { color: var(--green); font-weight: 700; }
+.auth-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.auth-link:disabled { opacity: 0.55; cursor: default; }
+@media (max-width: 480px) {
+    .auth-card { padding: 1.75rem 1.25rem; }
+    .auth-card .f-row { grid-template-columns: 1fr; gap: 0; }
+}
 .dash-wrap { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.75rem 4rem; }
 .dash-head {
     display: flex;
@@ -625,7 +656,7 @@ section { padding: 5rem 0; scroll-margin-top: 80px; }
 }
 .chip input { accent-color: var(--green); margin: 0; }
 .chip:has(input:checked) { background: var(--green); color: var(--white); box-shadow: none; }
-.f { margin-bottom: 1rem; }
+.f { display: block; margin-bottom: 1rem; }
 .f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .f input, .f select, .f textarea {
     width: 100%;

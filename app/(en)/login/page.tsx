@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SignIn } from "@clerk/nextjs";
 import Shield from "@/components/Shield";
+import SignInForm from "@/components/auth/SignInForm";
 
 export const metadata: Metadata = {
   title: "Staff Login | Senn Parents",
@@ -14,11 +14,7 @@ export default function LoginPage() {
         <Shield />
         <span>Senn Parents</span>
       </Link>
-      <SignIn
-        path="/login"
-        signUpUrl="/signup"
-        forceRedirectUrl="/dashboard"
-      />
+      <SignInForm />
     </main>
   );
 }
